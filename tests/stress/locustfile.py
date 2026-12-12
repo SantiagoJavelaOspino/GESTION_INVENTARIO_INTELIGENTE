@@ -1,102 +1,88 @@
-import uuid
+"""Carga sintética para NFR-01 (POS checkout p95 < 300 ms con 50 usuarios concurrentes).
+
+Solo contra un backend local con PostgreSQL de prueba. Cada usuario virtual registra su
+propia tienda sintética (dominio ``stress-tienda.com``), crea 3 productos y luego mezcla
+consultas con ventas. Ejecutar con ``scripts/run_s4_6_locust.ps1``, que valida el entorno.
+
+Las rutas con identificadores se agrupan con ``name=`` para que las estadísticas por
+endpoint sean comparables (``POST /api/v1/ventas/[empresa_id]`` es el checkout de NFR-01).
+"""
 import random
-from locust import HttpUser, task, between
+import uuid
+
+from locust import HttpUser, between, task
+
+API_PREFIX = "/api/v1"
+CHECKOUT_NAME = f"{API_PREFIX}/ventas/[empresa_id]"
+
 
 class UsuarioPOS(HttpUser):
-    # Tiempo de espera aleatorio entre peticiones (simula la velocidad de operacion del cajero)
+    # Pausa aleatoria entre acciones: ritmo de un cajero atendiendo el mostrador.
     wait_time = between(1, 3)
 
     def on_start(self):
-        """
-        Se ejecuta al iniciar cada usuario virtual.
-        Registra una empresa de prueba y crea productos iniciales en su inventario.
-        """
         self.productos = []
         self.empresa_id = None
-        self.token = None
-        
-        # Generar identificadores unicos para esta sesion de estres
-        unique_id = str(uuid.uuid4())[:8]
-        self.email = f"user_{unique_id}@stress-tienda.com"
-        self.password = "StressPassword123!"
-        self.nombre_comercial = f"Tienda Stress {unique_id}"
-        self.nit = f"nit-{unique_id}"
-
-        # 1. Registrar empresa y administrador
+        unique_id = uuid.uuid4().hex[:10]
         payload_registro = {
-            "nombre_comercial": self.nombre_comercial,
-            "nit_o_cedula": self.nit,
-            "email": self.email,
-            "password": self.password,
-            "rol": "admin"
+            "nombre_comercial": f"Tienda Stress {unique_id}",
+            "nit_o_cedula": f"nit-{unique_id}",
+            "email": f"user_{unique_id}@stress-tienda.com",
+            "password": "StressPassword123!",
+            "rol": "admin",
         }
-        
-        with self.client.post("/auth/registro-completo", json=payload_registro, catch_response=True) as response:
-            if response.status_code == 201:
-                data = response.json()
-                self.token = data.get("access_token")
-                self.empresa_id = data.get("usuario", {}).get("empresa_id")
-                # Actualizar cabecera de autorizacion por defecto para las siguientes peticiones
-                self.client.headers.update({"Authorization": f"Bearer {self.token}"})
-                response.success()
-            else:
-                response.failure(f"Error al registrar: {response.text}")
+        with self.client.post(
+            f"{API_PREFIX}/auth/registro-completo", json=payload_registro, catch_response=True
+        ) as response:
+            if response.status_code != 201:
+                response.failure(f"Registro {response.status_code}: {response.text[:200]}")
                 return
+            data = response.json()
+            self.empresa_id = data["usuario"]["empresa_id"]
+            self.client.headers.update({"Authorization": f"Bearer {data['access_token']}"})
 
-        # 2. Registrar 3 productos basicos en el inventario para poder hacer ventas despues
-        if self.empresa_id:
-            for i in range(1, 4):
-                payload_producto = {
-                    "nombre": f"Producto Stress {i} - {unique_id}",
-                    "codigo_barras": f"bar-{i}-{unique_id}",
-                    "precio_costo": round(random.uniform(500, 3000), 2),
-                    "precio_venta": round(random.uniform(3500, 8000), 2),
-                    "cantidad_actual": 100.0,
-                    "unidad_medida": "unidad",
-                    "empresa_id": self.empresa_id
-                }
-                with self.client.post("/productos/", json=payload_producto, catch_response=True) as p_res:
-                    if p_res.status_code == 201:
-                        p_data = p_res.json()
-                        self.productos.append(p_data.get("id"))
-                        p_res.success()
-                    else:
-                        p_res.failure(f"Fallo creacion de producto {i}: {p_res.text}")
+        for i in range(1, 4):
+            payload_producto = {
+                "nombre": f"Producto Stress {i} {unique_id}",
+                "codigo_barras": f"bar-{i}-{unique_id}",
+                "precio_costo": round(random.uniform(500, 3000), 2),
+                "precio_venta": round(random.uniform(3500, 8000), 2),
+                "cantidad_actual": 100000,
+                "unidad_medida": "unidad",
+            }
+            with self.client.post(f"{API_PREFIX}/productos", json=payload_producto, catch_response=True) as res:
+                if res.status_code == 201:
+                    self.productos.append(res.json()["id"])
+                else:
+                    res.failure(f"Producto {res.status_code}: {res.text[:200]}")
 
     @task(3)
     def ver_dashboard(self):
-        """Simula al cajero mirando el Dashboard para ver las ventas e ingresos de hoy."""
         if self.empresa_id:
-            self.client.get(f"/dashboard/{self.empresa_id}")
+            self.client.get(f"{API_PREFIX}/dashboard/{self.empresa_id}", name=f"{API_PREFIX}/dashboard/[empresa_id]")
 
     @task(4)
     def ver_inventario(self):
-        """Simula al cajero cargando la grilla de productos en el POS."""
         if self.empresa_id:
-            self.client.get(f"/productos/{self.empresa_id}")
+            self.client.get(f"{API_PREFIX}/productos?page=1&limit=50", name=f"{API_PREFIX}/productos")
 
     @task(2)
     def ver_reportes_financieros(self):
-        """Simula al administrador cargando el reporte de ROI y analisis de reinversion."""
         if self.empresa_id:
-            self.client.get(f"/reportes/financieros/{self.empresa_id}")
+            self.client.get(
+                f"{API_PREFIX}/reportes/financieros/{self.empresa_id}",
+                name=f"{API_PREFIX}/reportes/financieros/[empresa_id]",
+            )
 
     @task(3)
     def registrar_venta(self):
-        """Simula al cajero completando el checkout de un carrito de compras."""
-        if self.empresa_id and self.productos:
-            # Seleccionar de 1 a 2 productos aleatorios del inventario
-            productos_venta = random.sample(self.productos, k=random.randint(1, min(2, len(self.productos))))
-            
-            detalles = []
-            for p_id in productos_venta:
-                detalles.append({
-                    "producto_id": p_id,
-                    "cantidad": float(random.randint(1, 3))
-                })
-                
-            payload_venta = {
-                "detalles": detalles
-            }
-            
-            self.client.post(f"/ventas/{self.empresa_id}", json=payload_venta)
+        """Checkout: 1 o 2 productos del carrito, cantidades de 1 a 3."""
+        if not (self.empresa_id and self.productos):
+            return
+        elegidos = random.sample(self.productos, k=random.randint(1, min(2, len(self.productos))))
+        payload_venta = {"detalles": [{"producto_id": p, "cantidad": random.randint(1, 3)} for p in elegidos]}
+        with self.client.post(
+            f"{API_PREFIX}/ventas/{self.empresa_id}", json=payload_venta, name=CHECKOUT_NAME, catch_response=True
+        ) as res:
+            if res.status_code != 201:
+                res.failure(f"Venta {res.status_code}: {res.text[:200]}")
