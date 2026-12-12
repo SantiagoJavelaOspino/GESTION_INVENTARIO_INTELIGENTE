@@ -1,0 +1,117 @@
+{
+  "nfr": "NFR-06",
+  "threshold_p95_seconds": 5.0,
+  "date": "2026-12-12T08:43:28",
+  "base_url": "http://127.0.0.1:8000",
+  "phrase": "Cuantos productos tengo en el inventario",
+  "samples_requested": 10,
+  "outcomes": {
+    "error": 4,
+    "ok": 6
+  },
+  "p95_stt_seconds": 57.938,
+  "p95_total_seconds": 88.391,
+  "max_total_seconds": 88.391,
+  "provider_markers": {
+    "available": true,
+    "groq_whisper_ok": 0,
+    "gemini_ok": 9,
+    "groq_not_configured": 10,
+    "provider_errors": 0
+  },
+  "samples": [
+    {
+      "status": "error",
+      "error": "ReadTimeout: timed out",
+      "seconds": 60.016,
+      "sample": 1
+    },
+    {
+      "status": "error",
+      "error": "ReadTimeout: timed out",
+      "seconds": 69.5,
+      "sample": 2
+    },
+    {
+      "stt_http": 200,
+      "stt_seconds": 50.343,
+      "transcript_chars": 42,
+      "transcript_matches": true,
+      "turn_http": 200,
+      "turn_seconds": 6.641,
+      "status": "ok",
+      "seconds": 56.984,
+      "sample": 3
+    },
+    {
+      "stt_http": 200,
+      "stt_seconds": 57.938,
+      "transcript_chars": 42,
+      "transcript_matches": true,
+      "turn_http": 200,
+      "turn_seconds": 11.375,
+      "status": "ok",
+      "seconds": 69.313,
+      "sample": 4
+    },
+    {
+      "stt_http": 200,
+      "stt_seconds": 57.313,
+      "transcript_chars": 42,
+      "transcript_matches": true,
+      "turn_http": 200,
+      "turn_seconds": 31.078,
+      "status": "ok",
+      "seconds": 88.391,
+      "sample": 5
+    },
+    {
+      "stt_http": 200,
+      "stt_seconds": 51.016,
+      "transcript_chars": 42,
+      "transcript_matches": true,
+      "turn_http": 200,
+      "turn_seconds": 5.672,
+      "status": "ok",
+      "seconds": 56.704,
+      "sample": 6
+    },
+    {
+      "stt_http": 200,
+      "stt_seconds": 53.031,
+      "transcript_chars": 42,
+      "transcript_matches": true,
+      "turn_http": 200,
+      "turn_seconds": 4.172,
+      "status": "ok",
+      "seconds": 57.203,
+      "sample": 7
+    },
+    {
+      "stt_http": 200,
+      "stt_seconds": 53.156,
+      "transcript_chars": 42,
+      "transcript_matches": true,
+      "turn_http": 200,
+      "turn_seconds": 13.781,
+      "status": "ok",
+      "seconds": 66.937,
+      "sample": 8
+    },
+    {
+      "status": "error",
+      "error": "ReadTimeout: timed out",
+      "seconds": 60.0,
+      "sample": 9
+    },
+    {
+      "status": "error",
+      "error": "ReadTimeout: timed out",
+      "seconds": 60.0,
+      "sample": 10
+    }
+  ],
+  "audio_retained": false,
+  "status": "FAIL",
+  "status_note": "Estado recalculado con classify() tras corregir la regla (un p95 fuera de umbral es FAIL aunque haya muestras con error); mediciones sin cambios."
+}
