@@ -1,5 +1,35 @@
 ﻿# PLAN ACTIVO — Gestión Neiva + Fábrica de Agentes IA
 
+## Apariencia Día / Noche — 2026-12-04 (Codex)
+
+Solicitud: permitir que cada usuario elija tonos claros u oscuros en el POS web.
+Diseño: selector Día / Noche / Sistema en el menú lateral, accesible a todos los roles;
+preferencia local por empresa + usuario, con Sistema como valor inicial y seguimiento
+de `prefers-color-scheme`. Paleta nocturna acotada al layout autenticado, incluidos
+carrito y formularios. Landing y acceso conservan su diseño. Sin cambios de backend.
+
+- [x] Añadir estado de apariencia y persistencia tolerante a almacenamiento bloqueado.
+  Verificación: `npm --prefix frontend run test:theme` (persistencia, Sistema y aislamiento).
+- [x] Añadir selector accesible y paleta nocturna para superficies, texto y formularios.
+  Verificación: `npm --prefix frontend run test:theme` (desktop y móvil 360 px).
+- [x] Compilar y registrar evidencia en bitácora.
+  Verificación: `npm --prefix frontend run build -- --outDir .cache/theme-build` y `git diff --check`.
+
+Evidencia: build exitoso (2395 módulos); Playwright **5 passed (12.2s)** con datos
+sintéticos, en 360 y 1280 px, incluido carrito, modal de producto, recarga, cambios
+del sistema, cajero y almacenamiento bloqueado. Capturas en
+`frontend/tests/.cache/theme-results/`; revisión visual de inventario y formulario.
+Comando local reproducible (PowerShell):
+`$env:PLAYWRIGHT_BROWSERS_PATH='C:\Users\merid\AppData\Local\ms-playwright'; $env:VITE_API_URL='/api'; npm --prefix frontend run test:theme`.
+Las pruebas sirven el build desde memoria, sin backend ni puertos de red.
+
+Commit pendiente: `git add` fue bloqueado al crear `.git/index.lock` (`Permission denied`);
+el entorno permite editar el código pero `.git` es de solo lectura. No hubo commit ni push.
+Siguiente paso: crear el commit desde un entorno con escritura en `.git` y validar el gusto visual con el usuario.
+El cierre documental S4-6 permanece pendiente; no se realizó despliegue.
+
+---
+
 **Fecha:** 2026-11-10
 **Sprint activo:** Sprint 9 — Despliegue y Activación en Producción
 **🟢 ESTADO DEL PLAN: PAUSA LEVANTADA** — Sprint 10 completado con éxito tras auditoría conjunta:

@@ -14,6 +14,7 @@ import { cn } from '../../lib/utils'
 import authService from '../../services/authService'
 import { useAuth } from '../../context/AuthContext'
 import { isAdmin } from '../../utils/permissions'
+import AppearanceSelector from './AppearanceSelector'
 
 const BASE = import.meta.env.VITE_API_URL || '/api'
 
@@ -97,6 +98,7 @@ export default function Sidebar({ abierto, onCerrar }) {
               </NavLink>
             ))}
         </nav>
+        <AppearanceSelector />
       </aside>
     </>
   )

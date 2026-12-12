@@ -1455,3 +1455,16 @@ Comando: `.\.venv\Scripts\pytest.exe tests/unit/test_domain_unit.py::test_regist
 - **Estado:** `S4-5` queda certificado y cerrado. El único sprint activo restante es `S4-6`.
 
 > **La IA asistió en instrumentación de métricas, separación de probes de salud, alineación CI/CD y documentación; las decisiones de arquitectura, configuración manual de secretos/servicios y validación final corresponden al equipo humano.**
+
+
+## 2026-12-04 — Codex: apariencia Día / Noche del POS
+
+- **Solicitud humana:** permitir tonos de día y noche según el gusto de cada usuario.
+- **Implementación:** selector Día / Noche / Sistema en el menú, disponible a admin y cajero; estado React y preferencia local por empresa/usuario. Sigue cambios de `prefers-color-scheme`, sincroniza pestañas y tolera errores de almacenamiento. No sincroniza entre dispositivos.
+- **Estilo:** paleta nocturna acotada al layout autenticado, superficies, textos, estados, entradas, carrito y modales. Conserva etiquetas blancas en botones de acción. Landing, login y superficies especiales que ya eran oscuras mantienen su diseño. No se modificó backend ni se desplegó.
+- **Verificación:** `npm --prefix frontend run build -- --outDir .cache/theme-build` (exit 0, 2395 módulos); `npm --prefix frontend run test:theme` (build + **5 passed, 12.2s**); `git diff --check` (exit 0). En esta sesión se establecieron `PLAYWRIGHT_BROWSERS_PATH=C:\Users\merid\AppData\Local\ms-playwright` y `VITE_API_URL=/api` para usar el navegador ya instalado y las respuestas simuladas.
+- **Cobertura real:** navegador Chromium con API simulada y build servido desde memoria; tamaños 360/1280 px, cambio manual, recarga, sistema, aislamiento entre cuentas, acceso de cajero, error al guardar preferencias, carrito y formulario. Capturas regenerables en `frontend/tests/.cache/theme-results/`. Revisadas visualmente las capturas del inventario nocturno de escritorio y formulario nocturno móvil. No equivale a un E2E con backend real.
+- **Limitación inicial de entorno:** el primer intento con servidor local no pudo conectar (`EACCES` en loopback); se sustituyó por entrega del build en las rutas interceptadas de Playwright. No se obtuvo un RED funcional previo a la implementación: ese intento quedó bloqueado por infraestructura.
+- **Estado:** cambio implementado y comprobado localmente. Siguiente paso: revisión del gusto visual por el usuario; S4-6 sigue pendiente. Los cambios preexistentes del workspace se conservaron.
+
+- **Commit pendiente:** `git add` de los diez archivos de esta intervención falló con `Unable to create .git/index.lock: Permission denied`. El directorio `.git` es de solo lectura en esta sesión; no se realizó commit ni push.

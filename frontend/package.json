@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "test:theme": "vite build --outDir .cache/theme-build && playwright test -c tests/theme/playwright.config.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "test:voice": "esbuild src/services/voice/VoiceTurnManager.js --bundle --format=esm --outfile=tests/voice/.cache/vtm.mjs --define:import.meta.env={} && node tests/voice/lateResponse.test.mjs",
