@@ -1,0 +1,32 @@
+{
+  "allowed_differences": [
+    {
+      "path": "/",
+      "reason": "Raíz informativa del servicio; no es parte del contrato de negocio."
+    },
+    {
+      "path": "/health",
+      "reason": "Probe de readiness sin versión para Render; documentado en 13-operations/observability.md."
+    },
+    {
+      "path": "/health/live",
+      "reason": "Probe de liveness (no toca PostgreSQL ni Redis); documentado en 13-operations/observability.md."
+    },
+    {
+      "path": "/health/ready",
+      "reason": "Probe de readiness; documentado en 13-operations/observability.md."
+    },
+    {
+      "path": "/metrics",
+      "reason": "Exposición Prometheus para scraping interno; documentado en 13-operations/observability.md."
+    }
+  ],
+  "live_openapi_version": "3.1.0",
+  "live_operations": 43,
+  "method_mismatch": [],
+  "missing_in_live": [],
+  "missing_in_yaml": [],
+  "response_mismatch": [],
+  "spec": "07-api/contracts/openapi/openapi-spec.yaml",
+  "spec_openapi_version": "3.1.0"
+}

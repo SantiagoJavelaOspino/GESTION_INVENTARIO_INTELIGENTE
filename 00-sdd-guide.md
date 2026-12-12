@@ -58,8 +58,8 @@ flowchart TD
 | `03` | [`03-product/`](./03-product/README.md) | Problem framing for tenderos in Neiva and product vision |
 | `04` | [`04-requirements/`](./04-requirements/README.md) | Backlog `HU-01` to `HU-12`, `NFR-01` to `NFR-10`, traceability |
 | `05` | [`05-architecture/`](./05-architecture/README.md) | Modular monolith design, layered structure, ADRs 001 to 004 and ADR-006 |
-| `06` | [`06-data/`](./06-data/README.md) | Database conventions, Table Ownership, Alembic migrations 001-013 |
-| `07` | [`07-api/`](./07-api/README.md) | REST conventions (`/api/v1`) and consolidated OpenAPI 3.1.0 spec |
+| `06` | [`06-data/`](./06-data/README.md) | Database conventions, Table Ownership, Alembic migrations 001-015 (linear chain, single head) |
+| `07` | [`07-api/`](./07-api/README.md) | REST conventions (`/api/v1`) and OpenAPI 3.1.0 spec verified against `app.openapi()` (S4-6) |
 | `08` | [`08-uml/`](./08-uml/README.md) | C4 Context, C4 Container, POS Checkout & Voice Turn sequences |
 | `09` | [`09-modules/`](./09-modules/README.md) | The 6 module catalogs, facades, data models, and runbooks |
 | `10` | [`10-devops/`](./10-devops/README.md) | Local setup (< 1h), environments matrix, GitHub Actions CI/CD |

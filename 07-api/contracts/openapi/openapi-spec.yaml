@@ -111,21 +111,24 @@ paths:
       tags: [inventario]
       summary: Listar catálogo de productos de la empresa
       security: [{ bearerAuth: [] }]
+      description: >
+        Devuelve un objeto paginado. Los administradores reciben costos y márgenes;
+        los cajeros, una vista sin datos de costo (S4-6: corregida la forma de respuesta,
+        antes documentada como lista).
       parameters:
-        - name: query
+        - name: page
           in: query
-          schema: { type: string }
-        - name: categoria
+          schema: { type: integer, default: 1 }
+        - name: limit
           in: query
-          schema: { type: string }
+          schema: { type: integer, default: 50 }
       responses:
         '200':
+          description: Inventario paginado de la empresa autenticada
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Producto'
+                $ref: '#/components/schemas/InventarioListado'
     post:
       tags: [inventario]
       summary: Crear nuevo producto en el catálogo
@@ -401,7 +404,295 @@ paths:
               schema:
                 $ref: '#/components/schemas/DashboardResumen'
 
+  # ---------------------------------------------------------------------------
+  # Rutas documentadas en S4-6 (2026-12-12) tras el diff contra app.openapi()
+  # ---------------------------------------------------------------------------
+  /registro:
+    post:
+      tags: [auth_tenancy]
+      summary: Registrar usuario en una empresa existente (flujo heredado)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UsuarioCrear' }
+      responses:
+        '201':
+          description: Usuario creado y token emitido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenResponse' }
+
+  /usuarios/empleados/{cajero_id}/estado:
+    patch:
+      tags: [auth_tenancy]
+      summary: Activar o desactivar un cajero (soft delete, solo admin)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: cajero_id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EstadoActivo' }
+      responses:
+        '200':
+          description: Empleado actualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Empleado' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /empresas/:
+    post:
+      tags: [auth_tenancy]
+      summary: Crear empresa (operación de plataforma, requiere x-superadmin-key)
+      parameters:
+        - { name: x-superadmin-key, in: header, required: false, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EmpresaCrear' }
+      responses:
+        '201': { description: Empresa creada }
+        '403': { description: Llave de superadmin inválida }
+
+  /empresas/mi-empresa:
+    get:
+      tags: [auth_tenancy]
+      summary: Datos de la empresa del usuario autenticado (plan y trial)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Empresa del token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Empresa' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /empresas/{empresa_id}:
+    get:
+      tags: [auth_tenancy]
+      summary: Obtener empresa por ID (solo la propia; otra empresa responde 404)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: empresa_id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Empresa
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Empresa' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /productos/{producto_id}/imagen:
+    post:
+      tags: [inventario]
+      summary: Subir imagen de producto (multipart)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: producto_id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+      responses:
+        '200': { description: Imagen almacenada; devuelve la URL pública }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /ventas/actividad:
+    get:
+      tags: [pos_ventas]
+      summary: Actividad de ventas por fecha y vendedor (paginada)
+      security: [{ bearerAuth: [] }]
+      parameters: &actividadParams
+        - { name: fecha, in: query, schema: { type: string, format: date } }
+        - { name: usuario_id, in: query, schema: { type: string, format: uuid } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, default: 50 } }
+      responses:
+        '200':
+          description: Ventas del periodo con snapshot del vendedor
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/VentaResumen' }
+
+  /ventas/actividad-hoy:
+    get:
+      tags: [pos_ventas]
+      summary: Alias heredado de /ventas/actividad
+      security: [{ bearerAuth: [] }]
+      parameters: *actividadParams
+      responses:
+        '200':
+          description: Ventas del periodo con snapshot del vendedor
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/VentaResumen' }
+
+  /reportes/financieros/{empresa_id}:
+    get:
+      tags: [reportes_analytics]
+      summary: Resumen financiero (ingresos, costos y margen) de la empresa
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: empresa_id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Resumen financiero agregado }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /soporte/solicitar-upgrade:
+    post:
+      tags: [crm_soporte]
+      summary: Abrir ticket de solicitud de upgrade a plan Pro
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Ticket de upgrade creado }
+
+  /soporte/tickets/{ticket_id}:
+    get:
+      tags: [crm_soporte]
+      summary: Obtener ticket propio con su hilo de mensajes
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: ticket_id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Ticket
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SoporteTicket' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /superadmin/empresas:
+    get:
+      tags: [superadmin]
+      summary: Listar todas las empresas (plataforma)
+      parameters: [{ $ref: '#/components/parameters/SuperadminKey' }]
+      responses:
+        '200':
+          description: Empresas registradas
+          content:
+            application/json:
+              schema: { type: array, items: { type: object } }
+        '403': { description: Llave de superadmin inválida }
+
+  /superadmin/empresas/{empresa_id}:
+    delete:
+      tags: [superadmin]
+      summary: Desactivar empresa (soft delete)
+      parameters:
+        - { name: empresa_id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { $ref: '#/components/parameters/SuperadminKey' }
+      responses:
+        '204': { description: Empresa desactivada }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /superadmin/empresas/{empresa_id}/plan:
+    put:
+      tags: [superadmin]
+      summary: Cambiar plan de la empresa
+      parameters:
+        - { name: empresa_id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { $ref: '#/components/parameters/SuperadminKey' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [plan], properties: { plan: { type: string } } }
+      responses:
+        '200': { description: Plan actualizado }
+
+  /superadmin/empresas/{empresa_id}/status:
+    put:
+      tags: [superadmin]
+      summary: Activar o suspender la empresa
+      parameters:
+        - { name: empresa_id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { $ref: '#/components/parameters/SuperadminKey' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EstadoActivo' }
+      responses:
+        '200': { description: Estado actualizado }
+
+  /superadmin/empresas/{empresa_id}/trial:
+    put:
+      tags: [superadmin]
+      summary: Ajustar fecha de expiración del trial
+      parameters:
+        - { name: empresa_id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { $ref: '#/components/parameters/SuperadminKey' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [trial_expires_at]
+              properties: { trial_expires_at: { type: string, format: date-time } }
+      responses:
+        '200': { description: Trial actualizado }
+
+  /superadmin/tickets:
+    get:
+      tags: [superadmin]
+      summary: Listar tickets de soporte de todas las empresas
+      parameters: [{ $ref: '#/components/parameters/SuperadminKey' }]
+      responses:
+        '200':
+          description: Tickets
+          content:
+            application/json:
+              schema: { type: array, items: { type: object } }
+
+  /superadmin/tickets/{ticket_id}/responder:
+    post:
+      tags: [superadmin]
+      summary: Responder un ticket de soporte
+      parameters:
+        - { name: ticket_id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { $ref: '#/components/parameters/SuperadminKey' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [mensaje], properties: { mensaje: { type: string } } }
+      responses:
+        '200': { description: Respuesta registrada }
+
+  /health:
+    get:
+      tags: [system]
+      summary: Readiness (alias versionado de /health/ready)
+      description: >
+        200 cuando PostgreSQL responde (y Redis si HEALTH_REQUIRE_REDIS=true); 503 en caso contrario.
+        Ver 13-operations/observability.md.
+      responses:
+        '200': { description: Servicio listo }
+        '503': { description: Dependencia no disponible }
+
 components:
+  parameters:
+    SuperadminKey:
+      name: x-superadmin-key
+      in: header
+      required: false
+      description: Llave de plataforma; sin ella la operación responde 403.
+      schema: { type: string }
+
   securitySchemes:
     bearerAuth:
       type: http
@@ -483,6 +774,62 @@ components:
         cantidad_transacciones_hoy: { type: integer }
         productos_stock_bajo: { type: integer }
         productos_por_vencer: { type: integer }
+
+    InventarioListado:
+      type: object
+      required: [tienda, total_items, inventario]
+      properties:
+        tienda: { type: string }
+        total_items: { type: integer }
+        inventario:
+          type: array
+          items: { $ref: '#/components/schemas/Producto' }
+
+    UsuarioCrear:
+      type: object
+      required: [email, password, empresa_id]
+      properties:
+        nombre: { type: string }
+        email: { type: string, format: email }
+        password: { type: string }
+        empresa_id: { type: string, format: uuid }
+        rol: { type: string }
+
+    EmpresaCrear:
+      type: object
+      required: [nombre_comercial, nit_o_cedula]
+      properties:
+        nombre_comercial: { type: string }
+        nit_o_cedula: { type: string }
+
+    Empresa:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        nombre_comercial: { type: string }
+        nit_o_cedula: { type: string }
+        plan: { type: string }
+        trial_expires_at: { type: string, format: date-time, nullable: true }
+        created_at: { type: string, format: date-time }
+        is_active: { type: boolean }
+        dias_trial_restantes: { type: integer }
+
+    Empleado:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        nombre: { type: string }
+        email: { type: string }
+        empresa_id: { type: string, format: uuid }
+        rol: { type: string }
+        is_active: { type: boolean }
+        created_at: { type: string, format: date-time }
+
+    EstadoActivo:
+      type: object
+      required: [is_active]
+      properties:
+        is_active: { type: boolean }
 
     ErrorResponse:
       type: object

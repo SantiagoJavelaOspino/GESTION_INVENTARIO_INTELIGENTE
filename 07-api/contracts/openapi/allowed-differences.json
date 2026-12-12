@@ -1,0 +1,10 @@
+{
+  "_comment": "Diferencias permitidas entre app.openapi() y openapi-spec.yaml. Solo rutas operativas fuera del servidor base /api/v1; cada una con su justificación. Revisado en S4-6 (2026-12-12).",
+  "paths": {
+    "/": "Raíz informativa del servicio; no es parte del contrato de negocio.",
+    "/health": "Probe de readiness sin versión para Render; documentado en 13-operations/observability.md.",
+    "/health/live": "Probe de liveness (no toca PostgreSQL ni Redis); documentado en 13-operations/observability.md.",
+    "/health/ready": "Probe de readiness; documentado en 13-operations/observability.md.",
+    "/metrics": "Exposición Prometheus para scraping interno; documentado en 13-operations/observability.md."
+  }
+}
