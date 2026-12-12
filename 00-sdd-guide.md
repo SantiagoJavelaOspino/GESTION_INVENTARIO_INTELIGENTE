@@ -33,7 +33,7 @@ flowchart TD
     P3["PHASE 3: DETAILED DESIGN<br/>08-uml/ -> 09-modules/ -> 12-ux-ui/<br/>C4 diagrams, 6 module facades & screen wireframes"]
     G3(["Gate 3: Sprint-Planning Kickoff [APPROVED ✅]"])
     P4["PHASE 4: IMPLEMENTATION & OPERATIONS<br/>10-devops/ -> 11-quality/ -> 13-operations/<br/>CI/CD pipeline, test pyramid, JSON logging & runbook"]
-    G4(["Gate 4: Go / No-Go Production Release [IN STABILIZATION — PARTIAL]"])
+    G4(["Gate 4: Go / No-Go Production Release [MVP CLOSED — PARTIAL: NFR-06 FAIL, deploy deferred]"])
 
     P0 -.-> P1 --> G1 --> P2 --> G2 --> P3 --> G3 --> P4 --> G4
 
@@ -67,6 +67,15 @@ flowchart TD
 | `12` | [`12-ux-ui/`](./12-ux-ui/README.md) | Design system tokens (Tailwind v4), mobile touch, 5 screen specs |
 | `13` | [`13-operations/`](./13-operations/README.md) | Structured JSON logging, health checks, backup and recovery SOPs |
 | `_stacks` | [`_stacks/python-fastapi.md`](./_stacks/python-fastapi.md) | Official stack guide for Python 3.11+, FastAPI, and React 19 |
+
+## Gate 4 status (S4-6, 2026-12-12)
+
+The MVP is closed with reproducible evidence; production release stays `PARTIAL`.
+Passing: quality gates (186 tests, 84.29% / 97% coverage, 8/8 boundary contracts), OpenAPI
+contract diff (0 disallowed differences), NFR-01 load (checkout p95 87 ms) and the tendero
+journey on desktop and authenticated mobile. Open: NFR-06 voice latency (`FAIL`, provider),
+production deployment (human setup pending) and live uptime (NFR-04). Full report:
+[`docs/audits/INFORME_CIERRE_MVP_2026-12-02.html`](./docs/audits/INFORME_CIERRE_MVP_2026-12-02.html).
 
 ## The living-documentation rule
 

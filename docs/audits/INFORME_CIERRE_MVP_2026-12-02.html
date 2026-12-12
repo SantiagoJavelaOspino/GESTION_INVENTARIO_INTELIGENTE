@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Informe de cierre MVP — Gestión Inteligente de Inventario (S4-6)</title>
+<style>
+  :root {
+    --ink: #1c2430; --muted: #5b6675; --line: #dfe3e8; --bg: #f7f8fa; --card: #ffffff;
+    --accent: #2f4a7a;
+    --pass-bg: #e3f4e8; --pass-ink: #17652f;
+    --partial-bg: #fff3d6; --partial-ink: #7a5300;
+    --fail-bg: #fde4e1; --fail-ink: #9b2116;
+    --nv-bg: #eceff3; --nv-ink: #46505e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.55 "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: var(--accent); color: #fff; padding: 40px 24px 32px; }
+  header .wrap, main { max-width: 1080px; margin: 0 auto; }
+  header h1 { margin: 0 0 6px; font-size: 1.9rem; line-height: 1.25; }
+  header p { margin: 4px 0; opacity: .9; }
+  main { padding: 8px 24px 64px; }
+  nav.toc { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 20px; margin: 24px 0; }
+  nav.toc ol { margin: 6px 0 0; padding-left: 20px; columns: 2; }
+  nav.toc a { color: var(--accent); text-decoration: none; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 22px 26px; margin: 20px 0; }
+  h2 { margin: 0 0 12px; font-size: 1.35rem; color: var(--accent); }
+  h3 { margin: 22px 0 8px; font-size: 1.05rem; }
+  p { margin: 8px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: .94rem; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th { background: #f0f2f6; font-weight: 600; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .88em; background: #f0f2f6; padding: 1px 5px; border-radius: 4px; }
+  .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: .8rem; font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
+  .pass { background: var(--pass-bg); color: var(--pass-ink); }
+  .partial { background: var(--partial-bg); color: var(--partial-ink); }
+  .fail { background: var(--fail-bg); color: var(--fail-ink); }
+  .nv { background: var(--nv-bg); color: var(--nv-ink); }
+  .verdict { border-left: 5px solid var(--partial-ink); background: var(--partial-bg); padding: 12px 16px; border-radius: 6px; margin: 12px 0; }
+  .note { color: var(--muted); font-size: .9rem; }
+  .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin-top: 10px; }
+  .shots figure { margin: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fafbfc; }
+  .shots img { width: 100%; display: block; }
+  .shots figcaption { font-size: .8rem; padding: 6px 8px; color: var(--muted); }
+  .shots.desk { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  a { color: var(--accent); }
+  ul { margin: 6px 0; padding-left: 22px; }
+  footer { max-width: 1080px; margin: 0 auto; padding: 0 24px 40px; color: var(--muted); font-size: .88rem; }
+  @media (max-width: 640px) { nav.toc ol { columns: 1; } section { padding: 18px; } header h1 { font-size: 1.5rem; } }
+  @media print { body { background: #fff; } section { break-inside: avoid; border-color: #ccc; } header { color: #000; background: #fff; border-bottom: 2px solid #000; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Gestión Inteligente de Inventario (Gestión Neiva)<br>Informe de cierre del MVP — Sprint 4 / S4-6</h1>
+    <p>Sistema POS SaaS multiempresa para tiendas de barrio · Proyecto formativo SENA</p>
+    <p>Corte de evidencia: <strong>12 de diciembre de 2026</strong> · Plan S4-6 aprobado el 2 de diciembre de 2026 · Rama <code style="background:rgba(255,255,255,.15);color:#fff">main</code></p>
+  </div>
+</header>
+<main>
+
+<nav class="toc" aria-label="Contenido">
+  <strong>Contenido</strong>
+  <ol>
+    <li><a href="#resumen">Resumen ejecutivo</a></li>
+    <li><a href="#matriz">Matriz de estado y evidencia</a></li>
+    <li><a href="#producto">Especificación del producto</a></li>
+    <li><a href="#arquitectura">Arquitectura y decisiones</a></li>
+    <li><a href="#calidad">Calidad y cobertura</a></li>
+    <li><a href="#rendimiento">Rendimiento (NFR-01 y NFR-06)</a></li>
+    <li><a href="#api">Contrato de la API</a></li>
+    <li><a href="#demo">Recorrido del tendero</a></li>
+    <li><a href="#hallazgos">Hallazgos y correcciones</a></li>
+    <li><a href="#pendientes">Pendientes y riesgos</a></li>
+    <li><a href="#ia">Uso de IA y reproducibilidad</a></li>
+  </ol>
+</nav>
+
+<section id="resumen">
+  <h2>1. Resumen ejecutivo</h2>
+  <p>El MVP cumple su flujo central (registro, inventario, venta con descuento atómico de stock, dashboard y cierre de sesión) con pruebas automatizadas, cobertura por encima de las metas, contrato de API verificado contra la aplicación y carga de 50 usuarios dentro del umbral. Todo se verificó el 12 de diciembre de 2026 con datos sintéticos y servicios locales.</p>
+  <div class="verdict"><strong>Veredicto:</strong> MVP cerrado con evidencia reproducible. La salida a producción queda en <span class="badge partial">PARTIAL</span> por tres motivos: la latencia de voz (NFR-06) está medida y <strong>no cumple</strong>; el despliegue real depende de configuración humana; y la disponibilidad en vivo (NFR-04) no se puede medir sin despliegue.</div>
+  <table>
+    <tr><th>Indicador</th><th>Resultado medido</th><th>Meta</th><th>Estado</th></tr>
+    <tr><td>Pruebas backend (PostgreSQL 16)</td><td>186 aprobadas, 0 fallidas, 0 omitidas</td><td>0 fallidas</td><td><span class="badge pass">PASS</span></td></tr>
+    <tr><td>Cobertura global</td><td class="num">84.29 %</td><td class="num">≥ 80 %</td><td><span class="badge pass">PASS</span></td></tr>
+    <tr><td>Cobertura del módulo de ventas</td><td class="num">97 %</td><td class="num">≥ 90 %</td><td><span class="badge pass">PASS</span></td></tr>
+    <tr><td>Checkout p95 con 50 usuarios (NFR-01)</td><td class="num">87 ms · 0 fallos</td><td class="num">&lt; 300 ms</td><td><span class="badge pass">PASS</span></td></tr>
+    <tr><td>Contrato OpenAPI frente a la app</td><td>0 diferencias no permitidas</td><td>0</td><td><span class="badge pass">PASS</span></td></tr>
+    <tr><td>Recorrido del tendero (escritorio y móvil 360 px)</td><td>2 de 2 aprobados, 20 capturas</td><td>Completo</td><td><span class="badge pass">PASS</span></td></tr>
+    <tr><td>Turno de voz p95 (NFR-06)</td><td class="num">88.4 s</td><td class="num">&lt; 5 s</td><td><span class="badge fail">FAIL</span></td></tr>
+    <tr><td>Despliegue a producción</td><td>Pipeline listo, sin ejecutar</td><td>Tag <code>vX.Y.Z</code></td><td><span class="badge nv">NO VERIFICADO</span></td></tr>
+  </table>
+</section>
+
+<section id="matriz">
+  <h2>2. Matriz de estado y evidencia</h2>
+  <p class="note">Estados: <span class="badge pass">PASS</span> evidencia ejecutable · <span class="badge partial">PARTIAL</span> brechas abiertas · <span class="badge fail">FAIL</span> medido fuera de umbral · <span class="badge nv">NO VERIFICADO</span> sin evidencia. Cada fila enlaza su fuente primaria.</p>
+  <table>
+    <tr><th>Control</th><th>Estado</th><th>Evidencia</th></tr>
+    <tr><td>Lint estático (<code>ruff check app</code>)</td><td><span class="badge pass">PASS</span></td><td>Local 2026-12-12 · <a href="https://github.com/Tomasberserk/GESTION_INVENTARIO_INTELIGENTE/actions/runs/46940115549">CI #46940115549</a></td></tr>
+    <tr><td>Fronteras entre módulos (<code>lint-imports</code>)</td><td><span class="badge pass">PASS</span></td><td>8 contratos cumplidos, 0 rotos</td></tr>
+    <tr><td>Migraciones 001–015 y rollback</td><td><span class="badge pass">PASS</span></td><td><code>upgrade → downgrade -1 → upgrade</code> en PostgreSQL 16 · <a href="../../tests/audit/test_s4_6_contract_evidence.py">prueba de cadena</a></td></tr>
+    <tr><td>Suite de pruebas y cobertura</td><td><span class="badge pass">PASS</span></td><td><a href="./evidence/2026-12-12-coverage.xml">coverage.xml</a> · CI: 165 aprobadas, 83.99 % / 95 %</td></tr>
+    <tr><td>Imagen Docker</td><td><span class="badge pass">PASS</span></td><td><code>docker build</code> local · job <code>package</code> en CI</td></tr>
+    <tr><td>Contrato OpenAPI</td><td><span class="badge pass">PASS</span></td><td><a href="./evidence/2026-12-12-openapi-diff.json">diff JSON</a> · <a href="../../07-api/README.md">07-api</a></td></tr>
+    <tr><td>Frontend: build, FSM de voz, móvil 360 y Lighthouse</td><td><span class="badge pass">PASS</span></td><td>Build 2395 módulos · voz 4/4 · móvil autenticado 4/4 · Lighthouse 95/90/90 (CI)</td></tr>
+    <tr><td>Recorrido del tendero en interfaz</td><td><span class="badge pass">PASS</span></td><td><a href="./evidence/2026-12-12-demo-tendero/README.md">índice de capturas con hashes</a></td></tr>
+    <tr><td>NFR-01 carga</td><td><span class="badge pass">PASS</span></td><td><a href="./evidence/2026-12-12-locust-results.md">resultados Locust</a> · <a href="./evidence/2026-12-12-locust/locust-report.html">reporte HTML</a></td></tr>
+    <tr><td>NFR-02 aislamiento multiempresa</td><td><span class="badge pass">PASS</span></td><td>Pruebas anti-IDOR y contrato DAT-03 en la suite</td></tr>
+    <tr><td>NFR-03 concurrencia (sin sobreventa)</td><td><span class="badge pass">PASS</span></td><td>Prueba concurrente en PostgreSQL 16</td></tr>
+    <tr><td>NFR-06 latencia de voz</td><td><span class="badge fail">FAIL</span></td><td><a href="./evidence/2026-12-12-stt-latency.md">diagnóstico</a> · <a href="./evidence/2026-12-12-stt-latency.json">datos crudos</a></td></tr>
+    <tr><td>NFR-04 disponibilidad 99.5 %</td><td><span class="badge nv">NO VERIFICADO</span></td><td>Requiere despliegue y monitor externo</td></tr>
+    <tr><td>NFR-08 instalación en menos de 1 h</td><td><span class="badge nv">NO VERIFICADO</span></td><td>Guía sin cronometraje por un tercero</td></tr>
+  </table>
+  <p>Matriz completa por capítulo SDD: <a href="./MATRIZ_EVIDENCIA_GOBERNANZA.md">MATRIZ_EVIDENCIA_GOBERNANZA.md</a> · Trazabilidad HU/BR/NFR: <a href="../../04-requirements/traceability-matrix.md">traceability-matrix.md</a>.</p>
+</section>
+
+<section id="producto">
+  <h2>3. Especificación del producto</h2>
+  <p><strong>Problema:</strong> las tiendas de barrio de Neiva llevan el inventario en cuaderno o de memoria; no saben qué se agota, qué vence ni cuánto ganan al día.</p>
+  <p><strong>Solución:</strong> un punto de venta web, usable en celular, que descuenta inventario en cada venta, alerta de vencimientos y stock bajo, y muestra ingresos y ganancia del día. Incluye un asistente por texto y voz para el plan Pro.</p>
+  <h3>Alcance funcional (historias de usuario)</h3>
+  <table>
+    <tr><th>Historia</th><th>Descripción</th><th>Módulo</th></tr>
+    <tr><td>HU-01</td><td>Registro de tienda y administrador, inicio de sesión con JWT, roles admin y cajero</td><td><code>auth_tenancy</code></td></tr>
+    <tr><td>HU-02 / HU-03</td><td>Catálogo de productos con código de barras único por tienda; alertas de vencimiento (≤ 15 días)</td><td><code>inventario</code></td></tr>
+    <tr><td>HU-04 – HU-06</td><td>Carrito y cobro con bloqueo de fila; precio y nombre congelados en el detalle de venta</td><td><code>pos_ventas</code></td></tr>
+    <tr><td>HU-07 / HU-08</td><td>Tickets de soporte entre tienda y plataforma</td><td><code>soporte_crm</code></td></tr>
+    <tr><td>HU-09 / HU-10</td><td>Asistente IA por texto y voz con confirmación explícita antes de escribir</td><td><code>agente_ia</code></td></tr>
+    <tr><td>HU-11 / HU-12</td><td>Dashboard del día, reportes financieros y exportación a Excel</td><td><code>reportes_analytics</code></td></tr>
+  </table>
+  <h3>Reglas de negocio clave</h3>
+  <ul>
+    <li>Nunca se vende más de lo que hay (HTTP 422 sin tocar el inventario) y el checkout es atómico con <code>SELECT … FOR UPDATE</code>.</li>
+    <li>Cada consulta filtra por <code>empresa_id</code>; otra tienda responde 404, para no revelar que el recurso existe.</li>
+    <li>Nada se borra físicamente (<code>is_active = false</code>); plan Basic con máximo 3 cajeros; trial de 15 días.</li>
+  </ul>
+</section>
+
+<section id="arquitectura">
+  <h2>4. Arquitectura y decisiones</h2>
+  <p><strong>Estilo:</strong> monolito modular. Seis módulos con fachada pública; los routers solo hablan con las fachadas, y <code>import-linter</code> lo hace cumplir en CI.</p>
+  <table>
+    <tr><th>Capa</th><th>Tecnología</th></tr>
+    <tr><td>Backend</td><td>FastAPI, SQLAlchemy, Alembic (15 migraciones), JWT con bcrypt, métricas Prometheus</td></tr>
+    <tr><td>Datos</td><td>PostgreSQL 16 (UUID, transacciones ACID); Redis 7 para sesiones del asistente</td></tr>
+    <tr><td>Frontend</td><td>React 19 (JSX), Vite, TailwindCSS v4, React Router; tema Día/Noche</td></tr>
+    <tr><td>Calidad y entrega</td><td>pytest, Playwright, Lighthouse, Locust; GitHub Actions con despliegue solo por tag a Render y Vercel</td></tr>
+  </table>
+  <h3>Decisiones de arquitectura (ADR)</h3>
+  <table>
+    <tr><th>ADR</th><th>Decisión</th><th>Estado</th></tr>
+    <tr><td>ADR-001</td><td>Monolito modular como opción por defecto</td><td><span class="badge pass">Aceptado</span></td></tr>
+    <tr><td>ADR-002</td><td>Aislamiento multiempresa por <code>empresa_id</code></td><td><span class="badge pass">Aceptado</span></td></tr>
+    <tr><td>ADR-003</td><td>Concurrencia de inventario en el POS (bloqueo pesimista ordenado)</td><td><span class="badge pass">Aceptado</span></td></tr>
+    <tr><td>ADR-004</td><td>Desacople de llaves foráneas entre módulos (UUID)</td><td><span class="badge pass">Aceptado</span></td></tr>
+    <tr><td>ADR-006</td><td>Aislamiento de tenancy con UUID y fachadas, snapshots de venta</td><td><span class="badge pass">Aceptado</span></td></tr>
+    <tr><td>ADR-005</td><td>App móvil Flutter offline-first</td><td><span class="badge nv">Propuesto · fuera del MVP</span></td></tr>
+  </table>
+</section>
+
+<section id="calidad">
+  <h2>5. Calidad y cobertura</h2>
+  <table>
+    <tr><th>Compuerta (2026-12-12, local)</th><th>Resultado</th></tr>
+    <tr><td><code>ruff check app</code></td><td>Sin hallazgos</td></tr>
+    <tr><td><code>lint-imports</code></td><td>8 contratos cumplidos, 0 rotos</td></tr>
+    <tr><td>Migraciones en PostgreSQL 16</td><td><code>upgrade head → downgrade -1 → upgrade head</code> correcto, cabeza <code>015</code></td></tr>
+    <tr><td><code>pytest tests/ --cov=app --cov-fail-under=80</code></td><td>186 aprobadas, 0 omitidas, 84.29 % (4028 sentencias, 633 sin cubrir)</td></tr>
+    <tr><td><code>coverage report --include="app/pos_ventas/*" --fail-under=90</code></td><td>97 %</td></tr>
+    <tr><td><code>docker build</code></td><td>Imagen construida</td></tr>
+    <tr><td>Frontend</td><td>Build (2395 módulos), FSM de voz 4/4, móvil 360 px 4/4, tema Día/Noche 5/5, recorrido del tendero 2/2</td></tr>
+  </table>
+  <p class="note">La certificación CI más reciente (<a href="https://github.com/Tomasberserk/GESTION_INVENTARIO_INTELIGENTE/actions/runs/46940115549">Run #46940115549</a>, commit <code>20360ed</code>) reportó 165 pruebas, 83.99 % y 95 %. La diferencia con la corrida local corresponde a las 21 pruebas nuevas de S4-6 (auditoría de contrato, Locust y STT).</p>
+</section>
+
+<section id="rendimiento">
+  <h2>6. Rendimiento</h2>
+  <h3>NFR-01 — Checkout con 50 usuarios concurrentes <span class="badge pass">PASS</span></h3>
+  <p>Locust, 50 usuarios, rampa de 10/s, 3 minutos, pausa de 1–3 s, PostgreSQL 16 local de prueba. Antes de la carga, un smoke sintético verifica registro → producto → venta (stock 25 → 21, total $18.000).</p>
+  <table>
+    <tr><th>Endpoint</th><th class="num">Peticiones</th><th class="num">Fallos</th><th class="num">p50 ms</th><th class="num">p95 ms</th><th class="num">p99 ms</th></tr>
+    <tr><td><strong>POST /api/v1/ventas/[empresa_id]</strong> (checkout)</td><td class="num">1078</td><td class="num">0</td><td class="num">36</td><td class="num"><strong>87</strong></td><td class="num">540</td></tr>
+    <tr><td>GET /api/v1/productos</td><td class="num">1428</td><td class="num">0</td><td class="num">17</td><td class="num">34</td><td class="num">140</td></tr>
+    <tr><td>GET /api/v1/dashboard/[empresa_id]</td><td class="num">1049</td><td class="num">0</td><td class="num">31</td><td class="num">57</td><td class="num">450</td></tr>
+    <tr><td>GET /api/v1/reportes/financieros/[empresa_id]</td><td class="num">701</td><td class="num">0</td><td class="num">22</td><td class="num">45</td><td class="num">300</td></tr>
+    <tr><td>POST /api/v1/auth/registro-completo (bcrypt)</td><td class="num">50</td><td class="num">0</td><td class="num">980</td><td class="num">1800</td><td class="num">1900</td></tr>
+    <tr><td><strong>Total</strong></td><td class="num">4456</td><td class="num">0</td><td class="num">28</td><td class="num">290</td><td class="num">1100</td></tr>
+  </table>
+  <p class="note">Se hicieron tres corridas válidas el mismo día (checkout p95 de 140, 110 y 87 ms); las tres cumplen y se conserva la última. Limitación: cliente y servidor en la misma máquina, sin la red de producción.</p>
+
+  <h3>NFR-06 — Turno de voz (transcripción + asistente) <span class="badge fail">FAIL</span></h3>
+  <p>Diez muestras con audio sintético en español: p95 total <strong>88.4 s</strong> frente a la meta de 5 s. Seis muestras completas; cuatro superaron el límite de 60 s del cliente. La transcripción fue correcta.</p>
+  <table>
+    <tr><th>Medición aislada con la misma clave</th><th>Duración</th></tr>
+    <tr><td>Gemini, solo texto</td><td class="num">1.7 s</td></tr>
+    <tr><td>Gemini, audio, modelo configurado</td><td class="num">49–66 s</td></tr>
+    <tr><td>Otros modelos Gemini con audio</td><td class="num">38–56 s (aparecen errores 429)</td></tr>
+  </table>
+  <p><strong>Causa:</strong> el procesamiento de audio del proveedor con la cuota actual. No es la red ni el backend. El diseño ya prevé Groq Whisper como transcriptor principal, pero no está configurado. <strong>Acción:</strong> configurar <code>GROQ_API_KEY</code> y repetir <code>scripts/measure_stt_latency.py</code>.</p>
+</section>
+
+<section id="api">
+  <h2>7. Contrato de la API</h2>
+  <p>El comparador <code>scripts/verify_openapi_contract.py</code> contrasta <code>07-api/contracts/openapi/openapi-spec.yaml</code> con <code>app.openapi()</code> en rutas, métodos, códigos y forma de las respuestas. Nunca escribe el YAML.</p>
+  <ul>
+    <li>Primera corrida: 24 rutas sin documentar y una forma de respuesta errónea (<code>GET /productos</code> devuelve un objeto paginado, no una lista).</li>
+    <li>Tras documentar a mano: <strong>0 diferencias no permitidas</strong> sobre 43 operaciones; 5 rutas operativas fuera de <code>/api/v1</code> (<code>/</code>, <code>/health</code>, <code>/health/live</code>, <code>/health/ready</code>, <code>/metrics</code>) justificadas en <a href="../../07-api/contracts/openapi/allowed-differences.json">allowed-differences.json</a>.</li>
+  </ul>
+</section>
+
+<section id="demo">
+  <h2>8. Recorrido del tendero</h2>
+  <p>Prueba automatizada de interfaz con datos sintéticos (<code>npm --prefix frontend run test:demo</code>). Verifica: stock 25 → 21, carrito de 4 unidades por $18.000, dashboard con 1 venta y $18.000, y cierre de sesión que borra el token (la API responde 401 sin él).</p>
+  <h3>Móvil autenticado (360 × 800)</h3>
+  <div class="shots">
+    <figure><img src="./evidence/2026-12-12-demo-tendero/mobile-360/01-registro.png" alt="Formulario de registro en móvil" loading="lazy"><figcaption>1. Registro</figcaption></figure>
+    <figure><img src="./evidence/2026-12-12-demo-tendero/mobile-360/03-producto-formulario.png" alt="Formulario de nuevo producto en móvil" loading="lazy"><figcaption>2. Producto, stock 25</figcaption></figure>
+    <figure><img src="./evidence/2026-12-12-demo-tendero/mobile-360/05-carrito-4-unidades.png" alt="Carrito con cuatro unidades en móvil" loading="lazy"><figcaption>3. Carrito, 4 unidades</figcaption></figure>
+    <figure><img src="./evidence/2026-12-12-demo-tendero/mobile-360/06-venta-registrada.png" alt="Venta registrada en móvil" loading="lazy"><figcaption>4. Venta registrada</figcaption></figure>
+    <figure><img src="./evidence/2026-12-12-demo-tendero/mobile-360/07-inventario-stock-21.png" alt="Inventario con stock 21 en móvil" loading="lazy"><figcaption>5. Stock 21</figcaption></figure>
+    <figure><img src="./evidence/2026-12-12-demo-tendero/mobile-360/08-dashboard-venta.png" alt="Dashboard con la venta del día en móvil" loading="lazy"><figcaption>6. Dashboard</figcaption></figure>
+  </div>
+  <h3>Escritorio (1280 × 800)</h3>
+  <div class="shots desk">
+    <figure><img src="./evidence/2026-12-12-demo-tendero/desktop-1280/04-inventario-stock-25.png" alt="Inventario con stock 25 en escritorio" loading="lazy"><figcaption>Inventario, stock 25</figcaption></figure>
+    <figure><img src="./evidence/2026-12-12-demo-tendero/desktop-1280/08-dashboard-venta.png" alt="Dashboard con una venta y $18.000 en escritorio" loading="lazy"><figcaption>Dashboard: 1 venta, $18.000</figcaption></figure>
+  </div>
+  <p class="note">Las 20 capturas, con su hash SHA-256, están en el <a href="./evidence/2026-12-12-demo-tendero/README.md">índice de evidencia</a>.</p>
+</section>
+
+<section id="hallazgos">
+  <h2>9. Hallazgos y correcciones de S4-6</h2>
+  <table>
+    <tr><th>ID</th><th>Hallazgo</th><th>Estado</th></tr>
+    <tr><td>S46-01</td><td>El YAML OpenAPI omitía 24 rutas y describía mal <code>GET /productos</code></td><td><span class="badge pass">Corregido</span></td></tr>
+    <tr><td>S46-02</td><td>La carga Locust usaba rutas sin <code>/api/v1</code> y una ruta inexistente</td><td><span class="badge pass">Corregido</span></td></tr>
+    <tr><td>S46-03</td><td>Crear producto desde la interfaz fallaba: <code>POST /productos/</code> redirigía (307) fuera del proxy y el navegador lo bloqueaba por CORS</td><td><span class="badge pass">Corregido</span></td></tr>
+    <tr><td>S46-04</td><td>Latencia de voz fuera de umbral por el proveedor de STT</td><td><span class="badge fail">Abierto</span></td></tr>
+    <tr><td>S46-05</td><td>Los endpoints de voz bloquean el servidor mientras esperan al proveedor</td><td><span class="badge partial">Propuesta</span></td></tr>
+    <tr><td>S46-06</td><td>El atajo determinista no reconoce «¿Cuántos productos tengo en el inventario?»</td><td><span class="badge partial">Propuesta</span></td></tr>
+  </table>
+</section>
+
+<section id="pendientes">
+  <h2>10. Pendientes y riesgos</h2>
+  <table>
+    <tr><th>Pendiente</th><th>Responsable</th><th>Siguiente paso</th></tr>
+    <tr><td>NFR-06 voz</td><td>Equipo humano</td><td>Configurar <code>GROQ_API_KEY</code> y repetir la medición; luego aplicar S46-05</td></tr>
+    <tr><td>Despliegue a producción</td><td>Equipo humano</td><td>Crear servicios en Render y Vercel, secretos del entorno <code>production</code> y publicar el tag <code>v1.0.0</code></td></tr>
+    <tr><td>NFR-04 disponibilidad</td><td>Equipo humano</td><td>Monitor externo sobre <code>/health/ready</code> tras el despliegue</td></tr>
+    <tr><td>NFR-08 instalación</td><td>Equipo humano</td><td>Cronometrar una instalación desde cero por otra persona</td></tr>
+    <tr><td>Fase siguiente</td><td>—</td><td>App Flutter offline-first (ADR-005, propuesta)</td></tr>
+  </table>
+</section>
+
+<section id="ia">
+  <h2>11. Uso de IA y reproducibilidad</h2>
+  <p>La IA (Claude) asistió en el comparador OpenAPI, los scripts de medición, las pruebas de auditoría y de interfaz, la corrección del defecto S46-03, la ejecución de las compuertas y la redacción de esta documentación. Las decisiones de alcance, la configuración de proveedores y despliegue y la aprobación final corresponden al equipo humano. El detalle está en la <a href="../IA_BITACORA.md">bitácora de IA</a>.</p>
+  <h3>Comandos para reproducir</h3>
+  <table>
+    <tr><th>Evidencia</th><th>Comando</th></tr>
+    <tr><td>Compuertas backend</td><td><code>.\.venv\Scripts\pytest.exe tests/ --cov=app --cov-fail-under=80</code></td></tr>
+    <tr><td>Contrato OpenAPI</td><td><code>.\.venv\Scripts\python.exe scripts\verify_openapi_contract.py --output &lt;ruta&gt;</code></td></tr>
+    <tr><td>Carga NFR-01</td><td><code>.\scripts\run_s4_6_locust.ps1 -DatabaseUrl &lt;postgres local de prueba&gt;</code></td></tr>
+    <tr><td>Voz NFR-06</td><td><code>.\.venv\Scripts\python.exe scripts\measure_stt_latency.py --samples 10 --output &lt;ruta&gt;</code></td></tr>
+    <tr><td>Recorrido del tendero</td><td><code>npm --prefix frontend run test:demo</code></td></tr>
+  </table>
+</section>
+
+</main>
+<footer>
+  Informe generado a partir de evidencia primaria del repositorio. Ninguna cifra procede de informes históricos. Datos sintéticos; sin datos reales de tiendas ni secretos.
+</footer>
+</body>
+</html>

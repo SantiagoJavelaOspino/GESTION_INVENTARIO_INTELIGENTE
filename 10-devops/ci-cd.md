@@ -38,6 +38,8 @@ service and Vercel SPA project are provisioned, wire them through environment co
 
 - **Vercel (Frontend SPA):** configure `VITE_API_URL` with the public Render API URL obtained upon creating the backend service.
 - **Render (Backend API):** configure `FRONTEND_URL` and `CORS_ORIGINS` with the public Vercel URL obtained upon creating the frontend project.
+- **Certified runs:** CI Run `#46940115549` (`20360ed`) passed backend, frontend and `package`; `deploy` was skipped as designed (push to `main`, not a tag). Local S4-6 rebuild of the image on 2026-12-12: `docker build` OK.
+- **Deployment status:** not performed. Render, Vercel, domains and the `production` environment secrets remain a human task; no `vX.Y.Z` tag has been cut.
 - **GitHub Environment `production`:** store `RENDER_DEPLOY_HOOK_URL` and `VERCEL_DEPLOY_HOOK_URL` as GitHub Secrets before cutting the first `vX.Y.Z` release tag.
 
 ---

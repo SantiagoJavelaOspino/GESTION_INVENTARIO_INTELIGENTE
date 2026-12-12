@@ -34,6 +34,18 @@ with a dedicated `CollectorRegistry` and exposed via `GET /metrics` (controlled 
 - Never attach `empresa_id`, UUIDs, emails, products, JWT tokens, request bodies, or user messages as labels.
 - `/metrics` never exposes credentials, tokens, tenant identifiers, or personal data.
 
+### Observed latency (S4-6, 2026-12-12)
+
+| Target | Observed | Evidence |
+|---|---|---|
+| Checkout p95 < 300 ms (NFR-01) | 87 ms at 50 users, 0 failures | [`locust-results`](../docs/audits/evidence/2026-12-12-locust-results.md) |
+| Voice turn p95 < 5 s (NFR-06) | 88.4 s — **FAIL**; dominated by Gemini audio processing (~50 s) | [`stt-latency`](../docs/audits/evidence/2026-12-12-stt-latency.md) |
+
+**Operational risk:** the voice endpoints are `async def` but call the provider SDK synchronously,
+which blocks the uvicorn event loop for the whole call. With one worker, checkout requests wait
+behind a slow transcription. Proposed fix (not applied in S4-6): run provider calls with
+`run_in_threadpool` and a request timeout.
+
 ## Health probes and dependency isolation
 
 Availability is separated into three distinct layers so a Redis outage never takes down core POS

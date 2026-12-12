@@ -22,7 +22,21 @@ flowchart TB
 
 - **Concurrency & Race Conditions:** `tests/test_concurrencia_real.py` launches concurrent threads attempting to buy the last inventory item, verifying that exactly one sale succeeds and all others return HTTP 422 per **BR-01** and **BR-04**.
 - **Tenant Isolation (OWASP):** `tests/test_owasp_security.py` asserts that Store A credentials receive 404/403 when requesting Store B data per **BR-03** and **NFR-02**.
-- **Performance & Stress:** `tests/stress/locustfile.py` measures p95 checkout latency under 50 concurrent transactions per **NFR-01**.
+- **Performance & Stress:** `tests/stress/locustfile.py` measures p95 checkout latency under 50 concurrent users per **NFR-01**. Run it only through `scripts/run_s4_6_locust.ps1`, which rejects non-local hosts and non-test databases and smoke-tests register → product → sale first. Result 2026-12-12: checkout p95 87 ms, 0 failures (`PASS`).
+- **Contract & governance audit:** `tests/audit/` checks the OpenAPI comparator, the linear migration chain `001..015`, ADR status, the Locust routes and the STT benchmark helpers.
+- **Tendero journey (UI):** `npm --prefix frontend run test:demo` drives registration → product → sale → stock → dashboard → logout at 1280 px and 360 px against local servers.
+
+## Latest local gate run (S4-6, 2026-12-12)
+
+| Gate | Result |
+|---|---|
+| `ruff check app` | All checks passed |
+| `lint-imports` | 8 kept, 0 broken |
+| `alembic upgrade head → downgrade -1 → upgrade head` (PostgreSQL 16) | OK, `015 (head)` |
+| `pytest tests/ --cov=app --cov-fail-under=80` | **186 passed**, 0 skipped, **84.29%** |
+| `coverage report --include="app/pos_ventas/*" --fail-under=90` | **97%** |
+| `docker build` | OK |
+| Frontend build / Voice FSM / mobile 360 / demo journey | 2395 modules / 4/4 / 4 passed / 2 passed |
 
 ## Naming convention
 

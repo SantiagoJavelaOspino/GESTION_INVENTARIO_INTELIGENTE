@@ -1468,3 +1468,16 @@ Comando: `.\.venv\Scripts\pytest.exe tests/unit/test_domain_unit.py::test_regist
 - **Estado:** cambio implementado y comprobado localmente. Siguiente paso: revisión del gusto visual por el usuario; S4-6 sigue pendiente. Los cambios preexistentes del workspace se conservaron.
 
 - **Commit pendiente:** `git add` de los diez archivos de esta intervención falló con `Unable to create .git/index.lock: Permission denied`. El directorio `.git` es de solo lectura en esta sesión; no se realizó commit ni push.
+
+## 2026-12-12 — Claude: cierre S4-6 (contrato, rendimiento, demo e informe)
+
+- **Solicitud humana:** retomar la hoja de ruta, commitear lo pendiente y ejecutar S4-6 completo hasta tener el informe con estados verificados.
+- **Commits previos:** selector Día/Noche de Codex verificado (`test:theme` 5 passed) y commiteado (`4bb12b1`); planes y specs pendientes (`ceefa62`). `factory/` se dejó sin versionar (fuera de alcance).
+- **T1 OpenAPI (`a88ab5f`):** `scripts/verify_openapi_contract.py` + `tests/audit/test_s4_6_contract_evidence.py` (RED por import → GREEN 13/13). Primera corrida: 24 rutas sin documentar y forma errónea de `GET /productos`; YAML corregido a mano; diff final 0 (5 rutas operativas justificadas).
+- **T2 Locust (`0d41fa2`):** prueba de rutas RED (2 failed) → GREEN; `scripts/run_s4_6_locust.ps1` con preflight local/test y smoke. PostgreSQL 16 de prueba en contenedor propio (puerto 55432, porque 5432 lo ocupa un PostgreSQL 18 nativo). Tres corridas válidas, checkout p95 140/110/87 ms; se conserva la última: **NFR-01 PASS**.
+- **T3 Voz (`86a53d9`):** `scripts/measure_stt_latency.py` (audio SAPI es-ES temporal, redacción de secretos, sin leer `.env` desde el script). 10 muestras: p95 **88.4 s** → **NFR-06 FAIL**. Perfilado aislado: Gemini texto 1.7 s, audio 38–66 s y 429; Groq no configurado. Se corrigió la regla de clasificación (antes marcaba `PARTIAL` un p95 fuera de umbral). Riesgo documentado: endpoints de voz `async` bloquean el bucle de eventos.
+- **T4 Demo (`67178c1`):** `frontend/tests/demo` falló al guardar producto («Failed to fetch»); causa: `useProductos.crear()` llamaba a `/productos/`, 307 fuera del proxy y bloqueo CORS. Corregido a `/productos`; 2 passed (1280 y 360 autenticado), 20 capturas con hash. Suite `tests/mobile` 4 passed.
+- **T5 Cierre:** compuertas locales `ruff` OK, `lint-imports` 8/8, rollback Alembic OK, **186 passed / 0 skipped**, cobertura **84.29 %**, `pos_ventas` **97 %**, `docker build` OK, build frontend y voz 4/4. Reescrita la matriz de gobernanza, actualizados `00`, `04`, `07`, `10`, `11`, `13`, guía demo, informe HTML y archivo del Sprint 4.
+- **Entorno:** se reparó el arranque de Docker Desktop eliminando un socket huérfano (`sailor-ingest.sock`). No se hizo push ni despliegue; la certificación CI de estos commits queda pendiente.
+
+> **La IA asistió en scripts de verificación, pruebas, corrección del defecto de creación de productos, ejecución de compuertas y redacción documental; las decisiones de alcance, la configuración de proveedores y despliegue y la aprobación final corresponden al equipo humano.**
