@@ -1,20 +1,21 @@
 # Guía de Demostración — Recorrido Tendero MVP (Gestión Neiva)
 
-- **Fecha:** 2026-11-27
+- **Fecha:** 2026-11-27 (estados actualizados en S4-6, 2026-12-12)
 - **Responsable:** Santiago Javela Ospino (Documentación, trazabilidad y evidencia de evaluación)
 - **Alcance:** Flujo operativo mínimo demostrable del tendero en entorno local/de pruebas (sin cuentas reales ni datos de producción).
 - **Estado general del flujo:**
   - **Evidencia automatizada Backend E2E (API `/api/v1`):** **`PASS`** (verificada en GitHub Actions Run `#45914762624`, commit `91cdf2b`, `tests/end_to_end/test_store_journey_e2e.py`).
   - **Evidencia UI móvil pública (`360 × 800`) y Lighthouse (`95/90/90`):** **`PASS`** (GitHub Actions Run `#46019358053`, commit `2ee5ddc`, artefacto `frontend-mobile-qa-evidence`).
-  - **Evidencia UI móvil autenticada (`360 × 800`):** **`PARTIAL`** (ejecutada localmente `4 passed` en Sprint 2; omitida en CI por `MOBILE_PUBLIC_ONLY=1`).
-  - **Grabación / capturas finales de sustentación en vivo:** **`NO VERIFICADO`** (pendiente ejecutar y adjuntar antes de la sustentación).
+  - **Evidencia UI móvil autenticada (`360 × 800`):** **`PASS`** (S4-6, 2026-12-12: `tests/mobile` `4 passed` y recorrido `tests/demo` `mobile-360` `passed`, con backend y PostgreSQL 16 locales de prueba; en CI sigue la variante pública `MOBILE_PUBLIC_ONLY=1`).
+  - **Capturas del recorrido por la interfaz:** **`PASS`** (S4-6, 2026-12-12: 20 capturas fechadas en escritorio y móvil, índice con hashes en [`evidence/2026-12-12-demo-tendero/README.md`](./evidence/2026-12-12-demo-tendero/README.md)).
+  - **Presentación en vivo ante el jurado:** responsabilidad del equipo humano el día de la sustentación (no es evidencia automatizable).
 
 ---
 
 ## 1. Precondiciones y Reglas de Seguridad para la Demo
 
 1. **Entorno aislado:** Usar únicamente una base de datos de prueba local (PostgreSQL 16 vía `docker compose up -d` o SQLite de pruebas) y `.env` local no versionado. **Nunca** ejecutar la demo con credenciales reales ni contra producción.
-2. **Migraciones aplicadas:** Confirmar `alembic current` en `013 (head)` (o `014`/`015` cuando backend cierre Sprint 3).
+2. **Migraciones aplicadas:** Confirmar `alembic current` en `015 (head)`.
 3. **Servicios activos:**
    - Backend FastAPI en `http://localhost:8000` (`GET /health` debe responder `200 OK` con `"db": "connected"`).
    - Frontend React SPA en `http://localhost:5173`.
@@ -106,8 +107,8 @@ Flujo obligatorio: **Registro → Login → Crear producto → Venta → Descuen
 | Recorrido tendero E2E completo (API `/api/v1`) | `pytest tests/end_to_end/test_store_journey_e2e.py -v` | Run `#45914762624` (incluido en `98 passed, 0 skipped`) | **`PASS`** |
 | Simulación E2E de negocio (SQLite) | `python run_e2e_simulation.py` | Run `#45914762624` y Run `#46019358053` (Stage 6) | **`PASS`** |
 | Regresión móvil pública `360 × 800` | `cd frontend && MOBILE_PUBLIC_ONLY=1 npm run test:mobile` | Run `#46019358053` (`3 passed, 1 skipped`) | **`PASS`** |
-| Regresión móvil autenticada `360 × 800` | `cd frontend && npm run test:mobile` | Local Sprint 2 (`4 passed`, archivado en `docs/audits/planes-cerrados/2026-11-27-sprint-2-web-movil-responsive.md`); no ejecutada en CI | **`PARTIAL`** |
-| Grabación / capturas finales de la demo en vivo | Ejecución guiada por el equipo humano en entorno limpio | Pendiente de captura previa a sustentación | **`NO VERIFICADO`** |
+| Regresión móvil autenticada `360 × 800` | `cd frontend && npm run test:mobile` | 2026-12-12 (S4-6): `4 passed (14.1s)` con backend y PostgreSQL 16 locales de prueba; en CI se ejecuta la variante pública | **`PASS`** (local) |
+| Recorrido tendero por la interfaz (escritorio + móvil 360 autenticado) con capturas | `npm --prefix frontend run test:demo` (con `DEMO_EVIDENCE_DIR`) | 2026-12-12: `2 passed`; [`evidence/2026-12-12-demo-tendero/`](./evidence/2026-12-12-demo-tendero/README.md) | **`PASS`** |
 
 ---
 

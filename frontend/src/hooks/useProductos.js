@@ -33,7 +33,7 @@ export function useProductos() {
   }, [cargar])
 
   const crear = async (payload) => {
-    const res = await authService.fetchAuth(`${BASE}/productos/`, {
+    const res = await authService.fetchAuth(`${BASE}/productos`, {
       method: 'POST',
       body: JSON.stringify(payload),
     })
